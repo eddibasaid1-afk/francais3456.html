@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Said Course | Français 2026</title>
+<style>
+*{box-sizing:border-box;font-family:system-ui,Arial}
+body{margin:0;min-height:100dvh;color:white;padding:16px;
+background:radial-gradient(circle at 15% 0%,#7c3aed,transparent 45%),
+radial-gradient(circle at 90% 90%,#0891b2,transparent 45%),#070b1a}
+.wrap{max-width:560px;margin:auto}
+.logo{text-align:center;padding:10px}
+.logo .icon{font-size:46px}
+.logo h1{margin:2px;font-size:36px;background:linear-gradient(90deg,#facc15,#fff,#38bdf8,#a78bfa);-webkit-background-clip:text;color:transparent}
+.logo p{margin:2px;color:#cbd5e1;font-size:17px}
+.badge{display:inline-block;margin-top:8px;padding:6px 14px;border-radius:99px;background:#ffffff1c;border:1px solid #ffffff33;font-size:13px}
+.levels{display:grid;grid-template-columns:1fr 1fr;gap:11px;margin:18px 0}
+.level{padding:18px 8px;border:0;border-radius:20px;color:white;font-size:19px;font-weight:bold;cursor:pointer;box-shadow:0 12px 25px #0006}
+.level small{display:block;font-size:13px;font-weight:normal;margin-top:4px;opacity:.9}
+.l3{background:linear-gradient(135deg,#f97316,#ef4444)}
+.l4{background:linear-gradient(135deg,#16a34a,#059669)}
+.l5{background:linear-gradient(135deg,#2563eb,#0891b2)}
+.l6{background:linear-gradient(135deg,#9333ea,#db2777)}
+.level.on{outline:4px solid #facc15;transform:scale(1.02)}
+.card{background:rgba(255,255,255,.96);color:#111827;border-radius:24px;padding:20px;margin-top:14px;box-shadow:0 18px 40px #0008}
+.card h2{margin:0 0 6px;font-size:23px;line-height:1.35}
+.date{color:#b45309;font-weight:bold;margin-bottom:10px}
+.card h3{color:#2563eb;margin:16px 0 6px}
+.card p{line-height:1.75;font-size:16px}
+.ex{background:#eff6ff;border-radius:14px;padding:12px;margin:8px 0;line-height:1.85}
+.ar{color:#b45309;font-weight:bold}
+.voice{width:100%;padding:16px;border:0;border-radius:16px;margin-top:14px;
+background:linear-gradient(90deg,#f97316,#db2777);color:white;font-size:19px;font-weight:bold;cursor:pointer}
+.stop{width:100%;padding:12px;border:0;border-radius:14px;margin-top:8px;background:#e5e7eb;font-size:16px;cursor:pointer}
+.choice{display:block;width:100%;padding:14px;margin:9px 0;border:2px solid #e5e7eb;border-radius:14px;background:#f9fafb;font-size:17px;text-align:left;cursor:pointer}
+.choice.ok{background:#16a34a;color:white;border-color:#16a34a}
+.choice.no{background:#dc2626;color:white;border-color:#dc2626}
+#next{width:100%;padding:14px;border:0;border-radius:14px;background:#111827;color:white;font-size:17px;font-weight:bold;margin-top:8px}
+#score{text-align:center;color:#facc15;font-weight:bold;margin:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="logo">
+<div class="icon">💻🇫🇷</div>
+<h1>Said Course</h1>
+<p>تعلّم البرمجة والفرنسية</p>
+<span class="badge">✨ Design 2026 · شرح بالصوت بالفرنسية 🔊</span>
+</div>
+
+<div class="levels">
+<button class="level l3 on" onclick="choose(3,this)">3ème année<small>الثالث ابتدائي</small></button>
+<button class="level l4" onclick="choose(4,this)">4ème année<small>الرابع ابتدائي</small></button>
+<button class="level l5" onclick="choose(5,this)">5ème année<small>الخامس ابتدائي</small></button>
+<button class="level l6" onclick="choose(6,this)">6ème année<small>السادس ابتدائي</small></button>
+</div>
+
+<div class="card">
+<h2 id="title"></h2>
+<div class="date">📅 الدرس المحتمل ديال غدا - 30 دجنبر 2026</div>
+<div id="lesson"></div>
+<button class="voice" onclick="speakLesson()">🔊 Écouter l'explication en français</button>
+<button class="stop" onclick="speechSynthesis.cancel()">⏹️ Arrêter la voix</button>
+</div>
+
+<div class="card">
+<h2>✏️ المراجعة</h2>
+<p id="num"></p>
+<p id="q" style="font-size:19px;font-weight:bold"></p>
+<div id="choices"></div>
+<button id="next" onclick="nextQ()">السؤال الجاي ←</button>
+</div>
+<div id="score"></div>
+</div>
+
+<script>
+const data={
+3:{
+title:"🌈 3ème : Le verbe AIMER + Il faut / Il ne faut pas",
+html:`<h3>1) Aimer au présent</h3>
+<div class="ex">j'<b>aime</b> · tu <b>aimes</b> · il/elle <b>aime</b><br>
+nous <b>aimons</b> · vous <b>aimez</b> · ils/elles <b>aiment</b></div>
+<div class="ex">J'aime mon école. <span class="ar">= كنبغي المدرسة ديالي</span><br>
+Nous aimons le français. <span class="ar">= كنبغيو الفرنسية</span></div>
+<h3>2) Il faut / Il ne faut pas</h3>
+<div class="ex"><b>Il faut</b> écouter le maître. <span class="ar">= خاصنا نسمعو للأستاذ</span><br>
+<b>Il ne faut pas</b> crier en classe. <span class="ar">= ما خاصناش نغوتو في القسم</span></div>
+<h3>3) Les sons gn et ain</h3>
+<div class="ex">monta<b>gn</b>e · si<b>gn</b>e · p<b>ain</b> · m<b>ain</b> · dem<b>ain</b></div>`,
+voice:"Bonjour les enfants. Aujourd'hui, nous allons apprendre le verbe aimer au présent. J'aime, tu aimes, il aime, nous aimons, vous aimez, ils aiment. Par exemple : j'aime mon école. Nous aimons le français. Ensuite, il faut veut dire : c'est nécessaire. Il faut écouter le maître. Il ne faut pas veut dire : c'est interdit. Il ne faut pas crier en classe. Enfin, lisez ces mots : montagne, signe, pain, main, demain. Très bien, à vous de jouer maintenant !",
+quiz:[
+["Nous ___ le français.",["aimons","aimez","aiment"],0],
+["___ écouter le maître.",["Il faut","Il ne faut pas","Je faut"],0],
+["___ crier en classe.",["Il ne faut pas","Il faut","Tu faut"],0],
+["Tu ___ ton école ?",["aimes","aime","aimons"],0],
+["Quel mot contient le son « ain » ?",["pain","table","livre"],0]
+]},
+4:{
+title:"📖 4ème : Le présent des verbes en -ER + Décrire",
+html:`<h3>1) Les verbes en -ER</h3>
+<div class="ex">parler : je parl<b>e</b> · tu parl<b>es</b> · il parl<b>e</b><br>
+nous parl<b>ons</b> · vous parl<b>ez</b> · ils parl<b>ent</b></div>
+<h3>2) Décrire une personne</h3>
+<div class="ex">Elle est <b>grande</b> et <b>gentille</b>. <span class="ar">= هي طويلة ولطيفة</span><br>
+Il a les cheveux <b>noirs</b> et les yeux <b>marron</b>.</div>
+<h3>3) L'adjectif s'accorde</h3>
+<div class="ex">un garçon <b>content</b> · une fille <b>contente</b><br>
+des enfants <b>contents</b> · des filles <b>contentes</b></div>`,
+voice:"Bonjour. Aujourd'hui, nous révisons le présent des verbes en E R. Par exemple, parler : je parle, tu parles, il parle, nous parlons, vous parlez, ils parlent. Ensuite, pour décrire une personne, on utilise le verbe être et le verbe avoir. Elle est grande et gentille. Il a les cheveux noirs. Attention, l'adjectif s'accorde : un garçon content, une fille contente. À vous maintenant !",
+quiz:[
+["Nous ___ français.",["parlons","parlez","parlent"],0],
+["Elle est grande et ___.",["gentille","gentil","gentils"],0],
+["Ils ___ dans la cour.",["jouent","joue","jouons"],0],
+["Il ___ les cheveux noirs.",["a","est","sont"],0],
+["Des filles ___.",["contentes","content","contente"],0]
+]},
+5:{
+title:"🚀 5ème : Le passé composé",
+html:`<h3>1) La règle</h3>
+<div class="ex"><b>avoir</b> ou <b>être</b> au présent + <b>participe passé</b><br>
+J'<b>ai mangé</b> · Nous <b>avons fini</b> · Elle <b>est allée</b></div>
+<h3>2) Avec ÊTRE</h3>
+<div class="ex">aller, venir, partir, arriver, entrer, sortir, naître, tomber<br>
+Ils <b>sont partis</b>. · Elle <b>est née</b> à Fès.</div>
+<h3>3) Les participes passés</h3>
+<div class="ex">manger → mang<b>é</b> · finir → fin<b>i</b> · prendre → pr<b>is</b><br>
+faire → fa<b>it</b> · voir → v<b>u</b> · ouvrir → ouv<b>ert</b></div>`,
+voice:"Bonjour. Aujourd'hui, le passé composé. La règle est simple : le verbe avoir ou être au présent, plus le participe passé. J'ai mangé. Nous avons fini. Elle est allée. Attention, avec les verbes aller, venir, partir, arriver, on utilise être. Ils sont partis. Elle est née à Fès. Retenez aussi : manger devient mangé, finir devient fini, prendre devient pris, faire devient fait. À vous de jouer !",
+quiz:[
+["Hier, j'___ mangé du couscous.",["ai","suis","est"],0],
+["Elle ___ allée à l'école.",["est","a","ai"],0],
+["Participe passé de « prendre » :",["pris","prendu","prené"],0],
+["Nous ___ fini le travail.",["avons","sommes","êtes"],0],
+["Ils ___ partis tôt.",["sont","ont","avons"],0]
+]},
+6:{
+title:"🏆 6ème : Imparfait ou Passé composé ?",
+html:`<h3>1) L'imparfait = عادة ولا وصف في الماضي</h3>
+<div class="ex">Quand j'<b>étais</b> petit, je <b>jouais</b> dehors.<br>
+Il <b>faisait</b> beau et les enfants <b>riaient</b>.</div>
+<h3>2) Le passé composé = حدث وقع وسالا</h3>
+<div class="ex">Hier, j'<b>ai joué</b> avec Omar.<br>
+Soudain, le téléphone <b>a sonné</b>.</div>
+<h3>3) Les terminaisons de l'imparfait</h3>
+<div class="ex">je parl<b>ais</b> · tu parl<b>ais</b> · il parl<b>ait</b><br>
+nous parl<b>ions</b> · vous parl<b>iez</b> · ils parl<b>aient</b></div>`,
+voice:"Bonjour. Aujourd'hui, une leçon très importante pour l'examen : l'imparfait ou le passé composé ? L'imparfait raconte une habitude ou une description dans le passé. Quand j'étais petit, je jouais dehors. Le passé composé raconte une action terminée. Hier, j'ai joué avec Omar. Soudain, le téléphone a sonné. Retenez les terminaisons de l'imparfait : ais, ais, ait, ions, iez, aient. Bon courage, à vous !",
+quiz:[
+["Quand j'étais petit, je ___ dehors.",["jouais","ai joué","jouerai"],0],
+["Hier, nous ___ un film.",["avons regardé","regardions","regarderons"],0],
+["Soudain, le téléphone ___.",["a sonné","sonnait toujours","sonnera"],0],
+["Ils ___ à l'école chaque jour, avant.",["allaient","vont","iront"],0],
+["Il ___ beau ce matin-là.",["faisait","a fait une fois","fera"],0]
+]}
+};
+
+let level=3,qi=0,score=0,answered=false;
+function speak(text){
+ speechSynthesis.cancel();
+ const u=new SpeechSynthesisUtterance(text);
+ u.lang="fr-FR";u.rate=.85;u.pitch=1;
+ const v=speechSynthesis.getVoices().find(v=>v.lang.startsWith("fr"));
+ if(v)u.voice=v;
+ speechSynthesis.speak(u);
+}
+function speakLesson(){speak(data[level].voice);}
+function choose(l,btn){
+ level=l;qi=0;score=0;speechSynthesis.cancel();
+ document.querySelectorAll(".level").forEach(b=>b.classList.remove("on"));
+ btn.classList.add("on");
+ document.getElementById("title").textContent=data[l].title;
+ document.getElementById("lesson").innerHTML=data[l].html;
+ showQ();window.scrollTo({top:0,behavior:"smooth"});
+}
+function showQ(){
+ answered=false;
+ const quiz=data[level].quiz;
+ if(qi>=quiz.length){
+   document.getElementById("num").textContent="🎉 ساليتي المراجعة!";
+   document.getElementById("q").textContent="النتيجة: "+score+" / "+quiz.length;
+   document.getElementById("choices").innerHTML="";
+   speak("Bravo ! Tu as terminé. Ton score est de "+score+" sur "+quiz.length+".");
+   return;
+ }
+ const item=quiz[qi];
+ document.getElementById("num").textContent="السؤال "+(qi+1)+" / "+quiz.length;
+ document.getElementById("q").textContent=item[0];
+ document.getElementById("score").textContent="⭐ النقاط: "+score;
+ const box=document.getElementById("choices");box.innerHTML="";
+ item[1].map((t,k)=>({t,ok:k===item[2]})).sort(()=>Math.random()-.5).forEach(o=>{
+   const b=document.createElement("button");
+   b.className="choice";b.textContent=o.t;
+   b.onclick=()=>{
+     if(answered)return;answered=true;
+     if(o.ok){b.classList.add("ok");score++;speak("Très bien ! Bonne réponse !");}
+     else{b.classList.add("no");
+       [...box.children].forEach(x=>{if(x.textContent===item[1][item[2]])x.classList.add("ok");});
+       speak("Ce n'est pas ça. La bonne réponse est : "+item[1][item[2]]);}
+     document.getElementById("score").textContent="⭐ النقاط: "+score;
+   };
+   box.appendChild(b);
+ });
+}
+function nextQ(){if(qi<data[level].quiz.length){qi++;showQ();}}
+choose(3,document.querySelector(".l3"));
+</script>
+</body>
+</html>
